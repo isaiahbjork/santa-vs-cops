@@ -1,0 +1,13 @@
+santa getting chased by the cops
+
+Make it a 24 second film, all in code. No video AI, no downloads, no image or sound files. Give it a real story with a twist at the end, and make it look as good as you possibly can.
+
+How it has to work:
+- Everything goes in film.html in this folder. Vertical, 1080x1920.
+- window.frame(t) draws the exact picture for second t (0 to 24) on a full-page canvas. It gets called for any t, in order, 30 times per second of film.
+- window.ready is a promise that resolves when the page can draw.
+- window.sound(ctx) schedules the whole soundtrack on a Web Audio context, starting at ctx.currentTime.
+- three.js is in ./three if you want it (import from './three/build/three.module.js'). You don't have to use it.
+- No words on screen, and keep the important stuff near the middle.
+
+You can look at your own work: "node shot.mjs 0.5 3 7.2" saves what the film looks like at those seconds to shots/, and prints any errors. Look at the pictures and keep improving it until you would be proud to show it. Work alone, don't ask questions.

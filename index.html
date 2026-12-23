@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>santa getting chased by the cops</title>
+<meta name="description" content="One prompt, 11 months apart. Every frame and every sound is code.">
+<meta property="og:title" content="santa getting chased by the cops">
+<meta property="og:description" content="One prompt, 11 months apart. Every frame and every sound is code.">
+<meta property="og:image" content="https://isaiahbjork.github.io/santa-vs-cops/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root { color-scheme: dark; --w: min(43vw, calc((100svh - 190px) * .5625)) }
+  * { box-sizing: border-box }
+  body { margin: 0; min-height: 100svh; background: #0b0b0d; color: #f4f1ea; font: 500 15px/1.4 ui-sans-serif, -apple-system, "Segoe UI", sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 18px 12px }
+  h1 { margin: 0; font-size: clamp(20px, 3.4vw, 34px); letter-spacing: -.03em; font-weight: 800; text-align: center }
+  main { display: flex; gap: 12px }
+  figure { margin: 0; cursor: pointer }
+  .film { position: relative; width: var(--w); aspect-ratio: 9/16; overflow: hidden; border-radius: 14px; background: #000; box-shadow: 0 0 0 1px #ffffff14 }
+  .film iframe { position: absolute; inset: 0; width: 1080px; height: 1920px; border: 0; transform-origin: 0 0; pointer-events: none }
+  .film video { width: 100%; height: 100%; display: block; object-fit: cover }
+  figcaption { padding: 10px 2px 0; color: #8d8a86; display: flex; justify-content: space-between }
+  figure.on figcaption { color: #ff8a1f }
+  figcaption i { font-style: normal; opacity: 0 } figure.on figcaption i { opacity: 1 }
+  button { font: inherit; font-weight: 700; color: #140800; background: #ff8a1f; border: 0; border-radius: 999px; padding: 11px 24px; cursor: pointer; min-width: 128px }
+  button:disabled { background: #2a2a2e; color: #8d8a86; cursor: default }
+  button:active:not(:disabled) { transform: scale(.97) }
+  button:focus-visible { outline: 2px solid #fff; outline-offset: 3px }
+  input { width: min(calc(var(--w) * 2 + 12px), 92vw); accent-color: #ff8a1f; margin: 0 } [hidden] { display: none }
+  footer { display: flex; gap: 18px; align-items: center } a { color: #8d8a86 } a:hover { color: #fff }
+</style>
+</head>
+<body>
+<h1>“santa getting chased by the cops”</h1>
+<main>
+  <figure data-film="january"><div class="film"></div><figcaption><span>January</span><i>sound</i></figcaption></figure>
+  <figure data-film="today" class="on"><div class="film"></div><figcaption><span>Today</span><i>sound</i></figcaption></figure>
+</main>
+<input type="range" min="0" max="23.96" step="0.04" value="3" aria-label="Moment in the film" hidden>
+<footer><button disabled>Loading</button><a id="mode" href="?live">draw it live</a><a href="https://github.com/isaiahbjork/santa-vs-cops">the code</a></footer>
+<script type="module">
+const LEN = 24, q = new URLSearchParams(location.search), btn = document.querySelector('button'), figs = [...document.querySelectorAll('figure')];
+// the page plays recordings, because today's film is too heavy to draw at full speed on most computers.
+// ?live runs the real code instead: drag the slider and it draws that moment on your graphics card
+const live = q.has('live');
+let heard = 'today', playing = false;
+const pick = n => { heard = n; figs.forEach(f => f.classList.toggle('on', f.dataset.film === n)); films.forEach(f => f.hear(f.name === n)); };
+const films = await Promise.all(figs.map(live ? drawn : recorded));
+figs.forEach(f => f.onclick = () => pick(f.dataset.film)); pick('today');
+
+function recorded(fig) {
+  const v = Object.assign(document.createElement('video'), { src: `videos/${fig.dataset.film}.mp4`, playsInline: true, muted: true, preload: 'auto', poster: `videos/${fig.dataset.film}.jpg` });
+  fig.querySelector('.film').append(v);
+  return { name: fig.dataset.film, hear: on => v.muted = !on, start: () => { v.currentTime = 0; return v.play(); }, stop: () => v.pause(), v };
+}
+async function drawn(fig) {
+  const name = fig.dataset.film, box = fig.querySelector('.film'), fr = Object.assign(document.createElement('iframe'), { src: `${name}/film.html`, title: name });
+  const fit = () => fr.style.transform = `scale(${box.clientWidth / 1080})`; box.append(fr); fit(); new ResizeObserver(fit).observe(box);
+  await new Promise(r => fr.onload = r); const w = fr.contentWindow; await w.ready;
+  w.frame(3);
+  const off = new OfflineAudioContext(2, 48000 * LEN, 48000); await w.sound(off); const sound = await off.startRendering();
+  return { name, w, sound, hear(on) { if (this.gain) this.gain.gain.setTargetAtTime(on ? 1 : 0, this.gain.context.currentTime, .03); } };
+}
+let ctx, t0, run = 0;
+function start() {
+  playing = true; btn.textContent = 'Stop'; const me = ++run;
+  if (!live) { films.forEach(f => f.start()); films[1].v.onended = stop; return; }
+  ctx ||= new AudioContext(); ctx.resume(); t0 = ctx.currentTime + .08;
+  for (const f of films) { f.gain = new GainNode(ctx, { gain: f.name === heard ? 1 : 0 }); f.gain.connect(ctx.destination); f.src = new AudioBufferSourceNode(ctx, { buffer: f.sound }); f.src.connect(f.gain); f.src.start(t0); }
+  const step = () => { if (me !== run) return; const t = Math.max(0, ctx.currentTime - t0); if (t >= LEN) return stop(); for (const f of films) f.w.frame(Math.min(t, LEN - 1 / 30)); document.querySelector('input').value = t; window.drawn = (window.drawn || 0) + 1; requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function stop() { run++; playing = false; btn.textContent = 'Play again'; films.forEach(f => live ? f.src.stop() : f.stop()); }
+if (live) {
+  const bar = document.querySelector('input'), mode = document.querySelector('#mode'); bar.hidden = false; mode.href = './'; mode.textContent = 'smooth recording';
+  let want = null; bar.oninput = () => { if (playing) stop(); if (want === null) requestAnimationFrame(() => { const t = want; want = null; films.forEach(f => f.w.frame(t)); }); want = +bar.value; };
+}
+btn.onclick = () => playing ? stop() : start(); btn.disabled = false; btn.textContent = 'Play';
+</script>
+</body>
+</html>

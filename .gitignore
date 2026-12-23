@@ -1,0 +1,5 @@
+node_modules
+*.mp4
+!videos/*.mp4
+*.raw
+.DS_Store
