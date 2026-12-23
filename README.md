@@ -4,7 +4,7 @@ One prompt, given to January's Claude and to today's: "santa getting chased by t
 
 January's made two potatoes on a roof. Today's made a chase with a twist, and Santa gets out of it by bribing a kid with a cookie.
 
-**[Watch both](https://isaiahbjork.github.io/santa-vs-cops/)**, with the sound on.
+**[Watch both](https://isaiahbjork.github.io/santa-vs-cops/)**, with the sound on. Or see [the post on X](https://x.com/isaiah_bjork/status/2135575098283442346).
 
 ![Left: a potato shaped Santa on a dark roof. Right: Santa in a sleigh with police cars behind him](og.jpg)
 
