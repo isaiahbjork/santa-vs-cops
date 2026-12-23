@@ -40,6 +40,6 @@ npm run render today
 
 ## Credits
 
-By [Isaiah Bjork](https://x.com/isaiah_bjork). Both films use [three.js](https://threejs.org), which is included with its license.
+Both films use [three.js](https://threejs.org), which is included with its license.
 
 The code is MIT, so use it however you like.
